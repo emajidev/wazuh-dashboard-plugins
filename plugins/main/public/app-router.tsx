@@ -21,6 +21,7 @@ import { Settings } from './components/settings';
 import { WzSecurity } from './components/security';
 import NavigationService from './react-services/navigation-service';
 import { SECTIONS } from './sections';
+import { AiAgents } from './components/ai-agents/ai-agents';
 
 export function Application(props) {
   const dispatch = useDispatch();
@@ -86,6 +87,11 @@ export function Application(props) {
           path={`/${SECTIONS.WAZUH_DEV}`}
           exact
           render={props => <ToolsRouter {...props} />}
+        ></Route>
+        <Route
+          path={`/${SECTIONS.AI_AGENTS}`}
+          exact
+          render={() => <AiAgents />}
         ></Route>
         <Route
           path={`/${SECTIONS.BLANK_SCREEN}`}

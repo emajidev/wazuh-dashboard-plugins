@@ -863,7 +863,28 @@ const about = {
   redirectTo: () => '/settings?tab=about',
 };
 
+export const aiAgents = {
+  category: 'wz-category-security-operations',
+  id: 'ai-agents',
+  title: i18n.translate('wz-app-ai-agents-title', {
+    defaultMessage: 'AI Agents',
+  }),
+  breadcrumbLabel: i18n.translate('wz-app-ai-agents-breadcrumbLabel', {
+    defaultMessage: 'AI Agents',
+  }),
+  description: i18n.translate('wz-app-ai-agents-description', {
+    defaultMessage:
+      'Configure the harness and the AI agents that help mitigate attacks and fix vulnerabilities.',
+  }),
+  euiIconType: 'compute',
+  order: 495,
+  showInOverviewApp: false,
+  showInAgentMenu: false,
+  redirectTo: () => '/ai-agents',
+};
+
 export const Applications = [
+  aiAgents,
   fileIntegrityMonitoring,
   overview,
   malwareDetection,
