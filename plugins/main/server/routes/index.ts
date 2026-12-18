@@ -4,6 +4,7 @@ import { WazuhElasticRoutes } from './wazuh-elastic';
 import { WazuhHostsRoutes } from './wazuh-hosts';
 import { WazuhUtilsRoutes, UiLogsRoutes } from './wazuh-utils';
 import { WazuhReportingRoutes } from './wazuh-reporting';
+import { AiAgentsRoutes } from './ai-agents';
 
 export const setupRoutes = (router: IRouter, services) => {
   WazuhApiRoutes(router, services);
@@ -12,4 +13,5 @@ export const setupRoutes = (router: IRouter, services) => {
   WazuhUtilsRoutes(router, services);
   WazuhReportingRoutes(router, services);
   UiLogsRoutes(router, services);
+  AiAgentsRoutes(router);
 };
