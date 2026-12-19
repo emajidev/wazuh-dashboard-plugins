@@ -160,6 +160,8 @@ describe('flow-state', () => {
       ['same row', node('a', 0, 0), node('b', 400, 0)],
       ['forward and lower', node('a', 0, 0), node('b', 400, 200)],
       ['forward and higher', node('a', 0, 200), node('b', 400, 0)],
+      ['narrow gap, same row', node('a', 40, 60), node('b', 340, 60)],
+      ['narrow gap, lower', node('a', 40, 60), node('b', 340, 240)],
       ['behind and below', node('a', 700, 0), node('b', 300, 200)],
       ['behind and above', node('a', 700, 300), node('b', 300, 0)],
       ['directly below', node('a', 300, 0), node('b', 300, 200)],
@@ -200,6 +202,17 @@ describe('flow-state', () => {
       expect(midX).toBeGreaterThan(a.x + NODE_WIDTH);
       expect(midX).toBeLessThan(b.x);
       expect(midY).toBe(NODE_HEIGHT / 2);
+    });
+
+    it('turns inside a narrow gap instead of looping around the nodes', () => {
+      const a = node('a', 40, 60);
+      const b = node('b', 340, 240);
+      const points = edgePoints(a, b);
+      expect(points).toHaveLength(4);
+      points.forEach(p => {
+        expect(p.x).toBeGreaterThanOrEqual(a.x + NODE_WIDTH);
+        expect(p.x).toBeLessThanOrEqual(b.x);
+      });
     });
 
     it('rounds the corners without leaving the points', () => {

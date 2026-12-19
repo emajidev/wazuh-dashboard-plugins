@@ -304,13 +304,14 @@ export const edgePoints = (from: FlowNode, to: FlowNode): Point[] => {
   const exitX = x1 + EDGE_MARGIN;
   const enterX = x2 - EDGE_MARGIN;
 
-  if (enterX >= exitX) {
+  // The target is to the right: turn in whatever gap there is between nodes.
+  if (x2 - x1 >= EDGE_RADIUS * 2) {
     if (y1 === y2)
       return [
         { x: x1, y: y1 },
         { x: x2, y: y2 },
       ];
-    const midX = (exitX + enterX) / 2;
+    const midX = (x1 + x2) / 2;
     return [
       { x: x1, y: y1 },
       { x: midX, y: y1 },
