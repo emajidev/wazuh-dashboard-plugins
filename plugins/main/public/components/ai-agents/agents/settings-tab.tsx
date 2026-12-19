@@ -48,7 +48,10 @@ export const SettingsTab = ({
   const [draft, setDraft] = useState<AgentComponent>(component);
   useEffect(() => setDraft(component), [component]);
 
-  const errors = useMemo(() => validateComponent(draft, others), [draft, others]);
+  const errors = useMemo(
+    () => validateComponent(draft, others),
+    [draft, others],
+  );
   const changed = JSON.stringify(draft) !== JSON.stringify(component);
   const invalid = Object.keys(errors).length > 0;
   const update = (patch: Partial<AgentComponent>) =>
@@ -104,8 +107,8 @@ export const SettingsTab = ({
             title={`Deterministic component · ${draft.engine}`}
           >
             <p>
-              It runs fixed rules and never calls a model, so it has no model
-              or temperature settings.
+              It runs fixed rules and never calls a model, so it has no model or
+              temperature settings.
             </p>
           </EuiCallOut>
           <EuiSpacer size='s' />

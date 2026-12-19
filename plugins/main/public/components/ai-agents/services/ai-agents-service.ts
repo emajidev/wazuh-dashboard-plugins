@@ -49,11 +49,9 @@ export const aiAgentsService = {
   getWorkspace: () => request<WorkspaceResponse>('GET', '/workspace'),
 
   saveComponents: (components: AgentComponent[]) =>
-    request<{ components: AgentComponent[] }>(
-      'PUT',
-      '/workspace/components',
-      { components },
-    ),
+    request<{ components: AgentComponent[] }>('PUT', '/workspace/components', {
+      components,
+    }),
 
   saveFlow: (flow: Flow) =>
     request<{ flow: Flow }>('PUT', '/workspace/flow', { flow }),
@@ -61,9 +59,11 @@ export const aiAgentsService = {
   getUsage: (componentId: string, period: string, runId?: string) =>
     request<{ available: boolean; usage: UsageSummary }>(
       'GET',
-      `/components/${encodeURIComponent(componentId)}/usage?period=${encodeURIComponent(
-        period,
-      )}${runId ? `&runId=${encodeURIComponent(runId)}` : ''}`,
+      `/components/${encodeURIComponent(
+        componentId,
+      )}/usage?period=${encodeURIComponent(period)}${
+        runId ? `&runId=${encodeURIComponent(runId)}` : ''
+      }`,
     ),
 
   getDecisions: (componentId: string) =>

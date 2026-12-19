@@ -22,7 +22,10 @@ export const formatTimestamp = (value: string): string => {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value
-    : `${date.toLocaleString()}.${String(date.getMilliseconds()).padStart(3, '0')}`;
+    : `${date.toLocaleString()}.${String(date.getMilliseconds()).padStart(
+        3,
+        '0',
+      )}`;
 };
 
 export const formatDuration = (milliseconds: number): string => {

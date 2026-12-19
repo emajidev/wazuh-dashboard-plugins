@@ -44,9 +44,8 @@ export const AgentsPage = () => {
   const [defaults, setDefaults] = useState<HarnessConfig>(
     DEFAULT_HARNESS_CONFIG,
   );
-  const [components, setComponents] = useState<AgentComponent[]>(
-    DEFAULT_COMPONENTS,
-  );
+  const [components, setComponents] =
+    useState<AgentComponent[]>(DEFAULT_COMPONENTS);
   const [flow, setFlow] = useState<FlowState>(createFlowState(DEFAULT_FLOW));
   const [savedFlow, setSavedFlow] = useState<Flow>(DEFAULT_FLOW);
   const [selection, setSelection] = useState<Selection>(null);
@@ -131,7 +130,9 @@ export const AgentsPage = () => {
     );
 
   const createAgent = async (created: AgentComponent) => {
-    if (await persistComponents([...components, created], `${created.name} added`)) {
+    if (
+      await persistComponents([...components, created], `${created.name} added`)
+    ) {
       setAdding(false);
       select({ type: 'component', id: created.id });
     }
@@ -153,7 +154,11 @@ export const AgentsPage = () => {
     if (detailsId === target.id) setDetailsId(null);
     setSelection(null);
     if (inFlow) {
-      toast('warning', 'Save the flow to keep this change', 'The component was also removed from the flow.');
+      toast(
+        'warning',
+        'Save the flow to keep this change',
+        'The component was also removed from the flow.',
+      );
     }
   };
 
@@ -164,7 +169,11 @@ export const AgentsPage = () => {
       setSavedFlow(saved.flow);
       toast('success', 'Flow saved');
     } catch (error) {
-      toast('danger', 'Could not save the flow', errorText(error, 'Try again.'));
+      toast(
+        'danger',
+        'Could not save the flow',
+        errorText(error, 'Try again.'),
+      );
     } finally {
       setSavingFlow(false);
     }
@@ -214,7 +223,10 @@ export const AgentsPage = () => {
           title={loadError}
           style={{ marginBottom: 12 }}
         >
-          <p>Showing the default components. Changes cannot be saved until this is fixed.</p>
+          <p>
+            Showing the default components. Changes cannot be saved until this
+            is fixed.
+          </p>
         </EuiCallOut>
       )}
 
@@ -268,8 +280,8 @@ export const AgentsPage = () => {
           buttonColor='danger'
         >
           <p>
-            The component and its nodes in the flow will be removed. This
-            cannot be undone.
+            The component and its nodes in the flow will be removed. This cannot
+            be undone.
           </p>
         </EuiConfirmModal>
       )}

@@ -60,10 +60,10 @@ export const AddAgentModal = ({
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const errors = useMemo(() => validateComponent(draft, components), [
-    draft,
-    components,
-  ]);
+  const errors = useMemo(
+    () => validateComponent(draft, components),
+    [draft, components],
+  );
   const shown = submitted ? errors : {};
   const update = (patch: Partial<AgentComponent>) =>
     setDraft(current => ({ ...current, ...patch }));
@@ -96,11 +96,7 @@ export const AddAgentModal = ({
             submit();
           }}
         >
-          <EuiFormRow
-            label='Name'
-            isInvalid={!!shown.name}
-            error={shown.name}
-          >
+          <EuiFormRow label='Name' isInvalid={!!shown.name} error={shown.name}>
             <EuiFieldText
               name='agentName'
               value={draft.name}
@@ -186,12 +182,7 @@ export const AddAgentModal = ({
       </EuiModalBody>
       <EuiModalFooter>
         <EuiButtonEmpty onClick={onCancel}>Cancel</EuiButtonEmpty>
-        <EuiButton
-          fill
-          type='submit'
-          form='wz-add-agent-form'
-          isLoading={busy}
-        >
+        <EuiButton fill type='submit' form='wz-add-agent-form' isLoading={busy}>
           Add agent
         </EuiButton>
       </EuiModalFooter>

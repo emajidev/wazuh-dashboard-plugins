@@ -45,13 +45,15 @@ const ComponentItem = ({
 
   return (
     <div
-      className={`wzAiAgentsItem ${selected ? 'wzAiAgentsItem--selected' : ''} ${
-        component.enabled ? '' : 'wzAiAgentsItem--disabled'
-      }`}
+      className={`wzAiAgentsItem ${
+        selected ? 'wzAiAgentsItem--selected' : ''
+      } ${component.enabled ? '' : 'wzAiAgentsItem--disabled'}`}
       draggable
       role='button'
       tabIndex={0}
-      aria-label={`${component.name}, ${COMPONENT_TYPES[component.type].label}. Drag it onto the flow.`}
+      aria-label={`${component.name}, ${
+        COMPONENT_TYPES[component.type].label
+      }. Drag it onto the flow.`}
       onDragStart={event => {
         event.dataTransfer.setData(DRAG_MIME, component.id);
         event.dataTransfer.effectAllowed = 'copy';
@@ -70,9 +72,7 @@ const ComponentItem = ({
         <div className='wzAiAgentsItem__model'>
           <EuiIcon type='gear' size='s' />
           <span>
-            {component.deterministic
-              ? `${component.engine} · ${model}`
-              : model}
+            {component.deterministic ? `${component.engine} · ${model}` : model}
           </span>
         </div>
       </div>

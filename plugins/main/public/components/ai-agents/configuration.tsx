@@ -159,8 +159,8 @@ export const Configuration = () => {
       >
         <p>
           Every mitigation or fix suggested by an agent must be approved by a
-          person before it runs. This mode cannot be changed. Per-agent
-          settings are in{' '}
+          person before it runs. This mode cannot be changed. Per-agent settings
+          are in{' '}
           <EuiLink onClick={() => navigation.navigate('/ai-agents/agents')}>
             Agents
           </EuiLink>
@@ -206,8 +206,8 @@ export const Configuration = () => {
               helpText={
                 <>
                   Stored as the <EuiCode>{AI_AGENTS_API_KEY_ENV}</EuiCode>{' '}
-                  variable of the dashboard server (Kubernetes Secret). It
-                  never reaches the browser.
+                  variable of the dashboard server (Kubernetes Secret). It never
+                  reaches the browser.
                 </>
               }
             >
@@ -232,7 +232,10 @@ export const Configuration = () => {
                 onChange={e => update({ maxTokens: number(e.target.value) })}
               />
             </EuiFormRow>
-            <EuiFormRow label='Max tokens per day' helpText='1,000 – 100,000,000'>
+            <EuiFormRow
+              label='Max tokens per day'
+              helpText='1,000 – 100,000,000'
+            >
               <EuiFieldNumber
                 min={1000}
                 max={100000000}
@@ -242,7 +245,10 @@ export const Configuration = () => {
                 }
               />
             </EuiFormRow>
-            <EuiFormRow label='Max cost per day (USD)' helpText='0.01 – 100,000'>
+            <EuiFormRow
+              label='Max cost per day (USD)'
+              helpText='0.01 – 100,000'
+            >
               <EuiFieldNumber
                 min={0.01}
                 max={100000}
@@ -300,7 +306,9 @@ export const Configuration = () => {
               <EuiSwitch
                 label='Redact sensitive data (passwords, tokens, emails) before sending'
                 checked={config.redactSensitiveData}
-                onChange={e => update({ redactSensitiveData: e.target.checked })}
+                onChange={e =>
+                  update({ redactSensitiveData: e.target.checked })
+                }
               />
             </EuiFormRow>
             <EuiFormRow

@@ -231,9 +231,9 @@ export const FlowBuilder = ({
   /* ------------------------------- Connecting ------------------------------- */
 
   const nodeIdAt = (x: number, y: number): string | null => {
-    const hit = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest(
-      '[data-node-id]',
-    );
+    const hit = (
+      document.elementFromPoint(x, y) as HTMLElement | null
+    )?.closest('[data-node-id]');
     return hit ? hit.getAttribute('data-node-id') : null;
   };
 
@@ -558,7 +558,9 @@ export const FlowBuilder = ({
           </svg>
 
           {nodes.map(node => {
-            const component = componentById.get(node.componentId) as AgentComponent;
+            const component = componentById.get(
+              node.componentId,
+            ) as AgentComponent;
             const visual = TYPE_VISUALS[component.type];
             const selected =
               selection?.type === 'node' && selection.id === node.id;

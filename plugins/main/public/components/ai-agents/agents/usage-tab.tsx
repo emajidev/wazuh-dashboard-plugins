@@ -159,7 +159,9 @@ export const UsageTab = ({ component, defaults, onViewAll }: Props) => {
                   ? null
                   : Math.min(100, (usage.ramMb / peakRam) * 100)
               }
-              value={usage.ramMb === null ? '—' : `${Math.round(usage.ramMb)} MB`}
+              value={
+                usage.ramMb === null ? '—' : `${Math.round(usage.ramMb)} MB`
+              }
             />
             <Metric
               icon='sortRight'
@@ -184,8 +186,8 @@ export const UsageTab = ({ component, defaults, onViewAll }: Props) => {
             <EuiText size='xs' color='subdued'>
               <p>
                 {usage.records} recorded execution
-                {usage.records === 1 ? '' : 's'}. CPU and RAM are averages;
-                the RAM bar is relative to the peak.
+                {usage.records === 1 ? '' : 's'}. CPU and RAM are averages; the
+                RAM bar is relative to the peak.
               </p>
             </EuiText>
           </>
@@ -219,7 +221,10 @@ export const UsageTab = ({ component, defaults, onViewAll }: Props) => {
           decisions.items
             .slice(0, 2)
             .map(item => (
-              <DecisionItem key={`${item.runId}-${item.timestamp}`} item={item} />
+              <DecisionItem
+                key={`${item.runId}-${item.timestamp}`}
+                item={item}
+              />
             ))
         ) : (
           <EuiText size='s' color='subdued'>
@@ -245,7 +250,10 @@ export const UsageTab = ({ component, defaults, onViewAll }: Props) => {
         ) : (
           <EuiFlexGroup gutterSize='m' wrap responsive={false}>
             {[
-              ['Model', modelInfo(effective.model)?.shortName ?? effective.model],
+              [
+                'Model',
+                modelInfo(effective.model)?.shortName ?? effective.model,
+              ],
               ['Provider', 'Anthropic'],
               [
                 'Temperature',

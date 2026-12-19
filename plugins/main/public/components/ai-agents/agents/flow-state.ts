@@ -73,7 +73,12 @@ export const addNode = (
     `n-${componentId}`,
     new Set(state.present.nodes.map(node => node.id)),
   );
-  const node: FlowNode = { id, componentId, x: Math.round(x), y: Math.round(y) };
+  const node: FlowNode = {
+    id,
+    componentId,
+    x: Math.round(x),
+    y: Math.round(y),
+  };
   return {
     state: pushHistory(state, {
       ...state.present,
@@ -137,7 +142,10 @@ export const connect = (
   if (from === to) {
     return { state, error: 'A node cannot be connected to itself.' };
   }
-  if (!nodes.some(node => node.id === from) || !nodes.some(node => node.id === to)) {
+  if (
+    !nodes.some(node => node.id === from) ||
+    !nodes.some(node => node.id === to)
+  ) {
     return { state, error: 'Both nodes must be in the flow.' };
   }
   if (edges.some(edge => edge.from === from && edge.to === to)) {
@@ -147,12 +155,12 @@ export const connect = (
     return { state, error: 'This connection would create a loop.' };
   }
   if (edges.length >= MAX_FLOW_EDGES) {
-    return { state, error: `A flow can have up to ${MAX_FLOW_EDGES} connections.` };
+    return {
+      state,
+      error: `A flow can have up to ${MAX_FLOW_EDGES} connections.`,
+    };
   }
-  const id = uniqueId(
-    `e-${from}-${to}`,
-    new Set(edges.map(edge => edge.id)),
-  );
+  const id = uniqueId(`e-${from}-${to}`, new Set(edges.map(edge => edge.id)));
   return {
     state: pushHistory(state, {
       ...state.present,
@@ -292,7 +300,9 @@ export const pathBetween = (
 ): { d: string; midX: number; midY: number } => {
   const offset = Math.max(60, Math.abs(x2 - x1) / 2);
   return {
-    d: `M ${x1} ${y1} C ${x1 + offset} ${y1}, ${x2 - offset} ${y2}, ${x2} ${y2}`,
+    d: `M ${x1} ${y1} C ${x1 + offset} ${y1}, ${
+      x2 - offset
+    } ${y2}, ${x2} ${y2}`,
     midX: (x1 + x2) / 2,
     midY: (y1 + y2) / 2,
   };

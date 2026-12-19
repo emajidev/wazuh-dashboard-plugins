@@ -115,7 +115,8 @@ const invalidComponents = (components: any[]): string | undefined => {
   const ids = new Set<string>();
   const names = new Set<string>();
   for (const component of components) {
-    if (ids.has(component.id)) return `Duplicated component id ${component.id}.`;
+    if (ids.has(component.id))
+      return `Duplicated component id ${component.id}.`;
     ids.add(component.id);
     const name = component.name.trim().toLowerCase();
     if (names.has(name)) return `Duplicated component name ${component.name}.`;
@@ -208,9 +209,7 @@ const readRecords = async (
 
 const periodFilter = (period: string): object[] => {
   const hours = USAGE_PERIODS.find(item => item.value === period)?.hours || 0;
-  return hours
-    ? [{ range: { timestamp: { gte: `now-${hours}h` } } }]
-    : [];
+  return hours ? [{ range: { timestamp: { gte: `now-${hours}h` } } }] : [];
 };
 
 const average = (values: (number | null)[]): number | null => {
@@ -311,7 +310,9 @@ export function AiAgentsRoutes(router: IRouter) {
         return response.ok({
           body: {
             components: components?.components ?? DEFAULT_COMPONENTS,
-            flow: flow ? { nodes: flow.nodes, edges: flow.edges } : DEFAULT_FLOW,
+            flow: flow
+              ? { nodes: flow.nodes, edges: flow.edges }
+              : DEFAULT_FLOW,
             saved: { components: Boolean(components), flow: Boolean(flow) },
           },
         });
@@ -403,7 +404,10 @@ export function AiAgentsRoutes(router: IRouter) {
           500,
         )) as UsageRecord[];
         return response.ok({
-          body: { available: records.length > 0, usage: summarizeUsage(records) },
+          body: {
+            available: records.length > 0,
+            usage: summarizeUsage(records),
+          },
         });
       } catch (error) {
         return errorResponse(response, error, 'Could not read the usage.');
