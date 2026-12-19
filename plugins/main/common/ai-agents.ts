@@ -255,16 +255,16 @@ export const DEFAULT_FLOW: Flow = {
     {
       id: 'n-incident-orchestrator',
       componentId: 'incident-orchestrator',
-      x: 340,
+      x: 380,
       y: 60,
     },
     {
       id: 'n-security-harness',
       componentId: 'security-harness',
-      x: 640,
+      x: 720,
       y: 60,
     },
-    { id: 'n-threat-analysis', componentId: 'threat-analysis', x: 340, y: 240 },
+    { id: 'n-threat-analysis', componentId: 'threat-analysis', x: 380, y: 240 },
   ],
   edges: [
     { id: 'e-1', from: 'n-alert-head', to: 'n-incident-orchestrator' },

@@ -1,9 +1,14 @@
-import { Flow } from '../../../../common/ai-agents';
+import { DEFAULT_FLOW, Flow, FlowNode } from '../../../../common/ai-agents';
 import {
   addNode,
   canReach,
   clampZoom,
   commitMove,
+  edgePath,
+  edgePoints,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  roundedPath,
   connect,
   createFlowState,
   fitViewport,
@@ -124,5 +129,87 @@ describe('flow-state', () => {
     expect(viewport.zoom).toBeLessThanOrEqual(1);
     expect(viewport.zoom).toBeGreaterThanOrEqual(0.4);
     expect(fitViewport([], 600, 300)).toEqual({ zoom: 1, panX: 0, panY: 0 });
+  });
+
+  describe('edge routing', () => {
+    const node = (id: string, x: number, y: number): FlowNode => ({
+      id,
+      componentId: id,
+      x,
+      y,
+    });
+
+    // Every route is made of horizontal and vertical runs; none may cut through
+    // the interior of the two nodes it joins.
+    const crossesNode = (points: { x: number; y: number }[], n: FlowNode) =>
+      points.slice(1).some((p, i) => {
+        const a = points[i];
+        const minX = Math.min(a.x, p.x);
+        const maxX = Math.max(a.x, p.x);
+        const minY = Math.min(a.y, p.y);
+        const maxY = Math.max(a.y, p.y);
+        return (
+          maxX > n.x &&
+          minX < n.x + NODE_WIDTH &&
+          maxY > n.y &&
+          minY < n.y + NODE_HEIGHT
+        );
+      });
+
+    const cases: [string, FlowNode, FlowNode][] = [
+      ['same row', node('a', 0, 0), node('b', 400, 0)],
+      ['forward and lower', node('a', 0, 0), node('b', 400, 200)],
+      ['forward and higher', node('a', 0, 200), node('b', 400, 0)],
+      ['behind and below', node('a', 700, 0), node('b', 300, 200)],
+      ['behind and above', node('a', 700, 300), node('b', 300, 0)],
+      ['directly below', node('a', 300, 0), node('b', 300, 200)],
+      ['overlapping rows, behind', node('a', 700, 20), node('b', 300, 60)],
+    ];
+
+    it.each(cases)('does not cross the nodes it joins: %s', (_, a, b) => {
+      const points = edgePoints(a, b);
+      expect(crossesNode(points, a)).toBe(false);
+      expect(crossesNode(points, b)).toBe(false);
+      expect(points[0]).toEqual({
+        x: a.x + NODE_WIDTH,
+        y: a.y + NODE_HEIGHT / 2,
+      });
+      expect(points[points.length - 1]).toEqual({
+        x: b.x,
+        y: b.y + NODE_HEIGHT / 2,
+      });
+    });
+
+    it('routes every connection of the default flow cleanly', () => {
+      const byId = new Map(DEFAULT_FLOW.nodes.map(n => [n.id, n]));
+      DEFAULT_FLOW.edges.forEach(edge => {
+        const from = byId.get(edge.from) as FlowNode;
+        const to = byId.get(edge.to) as FlowNode;
+        const points = edgePoints(from, to);
+        expect(crossesNode(points, from)).toBe(false);
+        expect(crossesNode(points, to)).toBe(false);
+      });
+    });
+
+    it('draws a straight line on the same row and puts the middle on the path', () => {
+      const a = node('a', 0, 0);
+      const b = node('b', 400, 0);
+      expect(edgePoints(a, b)).toHaveLength(2);
+      const { d, midX, midY } = edgePath(a, b);
+      expect(d.startsWith('M ')).toBe(true);
+      expect(midX).toBeGreaterThan(a.x + NODE_WIDTH);
+      expect(midX).toBeLessThan(b.x);
+      expect(midY).toBe(NODE_HEIGHT / 2);
+    });
+
+    it('rounds the corners without leaving the points', () => {
+      const d = roundedPath([
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 100 },
+      ]);
+      expect(d).toContain('Q 100 0');
+      expect(d.endsWith('L 100 100')).toBe(true);
+    });
   });
 });

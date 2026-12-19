@@ -208,14 +208,11 @@ export const FlowBuilder = ({
     const drag = dragRef.current;
     if (!drag || drag.nodeId !== node.id) return;
     const { zoom } = viewportRef.current;
-    setFlow(state =>
-      moveNodeTransient(
-        state,
-        drag.nodeId,
-        drag.origX + (event.clientX - drag.startX) / zoom,
-        drag.origY + (event.clientY - drag.startY) / zoom,
-      ),
-    );
+    // React 16 reuses event objects: read them now, not inside the updater,
+    // which runs later when the event fields are already cleared.
+    const x = drag.origX + (event.clientX - drag.startX) / zoom;
+    const y = drag.origY + (event.clientY - drag.startY) / zoom;
+    setFlow(state => moveNodeTransient(state, drag.nodeId, x, y));
   };
 
   const onNodePointerUp = (event: React.PointerEvent) => {
@@ -289,11 +286,9 @@ export const FlowBuilder = ({
   const onCanvasPointerMove = (event: React.PointerEvent) => {
     const pan = panRef.current;
     if (!pan) return;
-    setViewport(current => ({
-      ...current,
-      panX: pan.panX + event.clientX - pan.startX,
-      panY: pan.panY + event.clientY - pan.startY,
-    }));
+    const panX = pan.panX + event.clientX - pan.startX;
+    const panY = pan.panY + event.clientY - pan.startY;
+    setViewport(current => ({ ...current, panX, panY }));
   };
 
   const onCanvasPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -317,9 +312,10 @@ export const FlowBuilder = ({
   const onKeyDown = (event: React.KeyboardEvent) => {
     const withModifier = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
+    const shift = event.shiftKey;
     if (withModifier && key === 'z') {
       event.preventDefault();
-      setFlow(state => (event.shiftKey ? redo(state) : undo(state)));
+      setFlow(state => (shift ? redo(state) : undo(state)));
     } else if (withModifier && key === 'y') {
       event.preventDefault();
       setFlow(redo);

@@ -10,7 +10,7 @@ import {
   MAX_FLOW_NODES,
 } from '../../../../common/ai-agents';
 
-export const NODE_WIDTH = 240;
+export const NODE_WIDTH = 264;
 export const NODE_HEIGHT = 96;
 export const MIN_ZOOM = 0.4;
 export const MAX_ZOOM = 2;
@@ -280,18 +280,111 @@ export const toWorld = (
   y: (screenY - viewport.panY) / viewport.zoom,
 });
 
-/** Cubic bezier path between an output port and an input port. */
-export const edgePath = (
-  from: FlowNode,
-  to: FlowNode,
-): { d: string; midX: number; midY: number } => {
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** Straight run kept before a connection turns, so it never hugs a port. */
+export const EDGE_MARGIN = 28;
+const EDGE_RADIUS = 14;
+
+/**
+ * Orthogonal route between the output port of `from` and the input port of
+ * `to`. Forward connections turn in the gap between the nodes. When the
+ * target is behind or below, the route leaves to the right, runs through the
+ * free channel between the rows and enters the target from its left, so it
+ * never crosses the nodes it joins.
+ */
+export const edgePoints = (from: FlowNode, to: FlowNode): Point[] => {
   const x1 = from.x + NODE_WIDTH;
   const y1 = from.y + NODE_HEIGHT / 2;
   const x2 = to.x;
   const y2 = to.y + NODE_HEIGHT / 2;
-  return pathBetween(x1, y1, x2, y2);
+  const exitX = x1 + EDGE_MARGIN;
+  const enterX = x2 - EDGE_MARGIN;
+
+  if (enterX >= exitX) {
+    if (y1 === y2) return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+    const midX = (exitX + enterX) / 2;
+    return [
+      { x: x1, y: y1 },
+      { x: midX, y: y1 },
+      { x: midX, y: y2 },
+      { x: x2, y: y2 },
+    ];
+  }
+
+  const fromBottom = from.y + NODE_HEIGHT;
+  const toBottom = to.y + NODE_HEIGHT;
+  const roomBelow = to.y - fromBottom;
+  const roomAbove = from.y - toBottom;
+  let channelY: number;
+  if (roomBelow >= EDGE_RADIUS * 2) channelY = (fromBottom + to.y) / 2;
+  else if (roomAbove >= EDGE_RADIUS * 2) channelY = (toBottom + from.y) / 2;
+  else channelY = Math.max(fromBottom, toBottom) + EDGE_MARGIN;
+
+  return [
+    { x: x1, y: y1 },
+    { x: exitX, y: y1 },
+    { x: exitX, y: channelY },
+    { x: enterX, y: channelY },
+    { x: enterX, y: y2 },
+    { x: x2, y: y2 },
+  ];
 };
 
+const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+
+const towards = (from: Point, to: Point, amount: number): Point => {
+  const length = distance(from, to) || 1;
+  return {
+    x: from.x + ((to.x - from.x) * amount) / length,
+    y: from.y + ((to.y - from.y) * amount) / length,
+  };
+};
+
+/** SVG path through the points with rounded corners. */
+export const roundedPath = (points: Point[], radius = EDGE_RADIUS): string => {
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const corner = points[i];
+    const r = Math.min(
+      radius,
+      distance(points[i - 1], corner) / 2,
+      distance(corner, points[i + 1]) / 2,
+    );
+    const start = towards(corner, points[i - 1], r);
+    const end = towards(corner, points[i + 1], r);
+    d += ` L ${start.x} ${start.y} Q ${corner.x} ${corner.y} ${end.x} ${end.y}`;
+  }
+  const last = points[points.length - 1];
+  return `${d} L ${last.x} ${last.y}`;
+};
+
+/** Point halfway along the polyline (where the disconnect button goes). */
+const polylineMiddle = (points: Point[]): Point => {
+  const lengths = points.slice(1).map((p, i) => distance(points[i], p));
+  let remaining = lengths.reduce((sum, value) => sum + value, 0) / 2;
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i]) {
+      return towards(points[i], points[i + 1], remaining);
+    }
+    remaining -= lengths[i];
+  }
+  return points[points.length - 1];
+};
+
+export const edgePath = (
+  from: FlowNode,
+  to: FlowNode,
+): { d: string; midX: number; midY: number } => {
+  const points = edgePoints(from, to);
+  const middle = polylineMiddle(points);
+  return { d: roundedPath(points), midX: middle.x, midY: middle.y };
+};
+
+/** Smooth curve used only while a connection is being dragged. */
 export const pathBetween = (
   x1: number,
   y1: number,
