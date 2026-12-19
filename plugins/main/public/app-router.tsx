@@ -90,7 +90,6 @@ export function Application(props) {
         ></Route>
         <Route
           path={`/${SECTIONS.AI_AGENTS}`}
-          exact
           render={() => <AiAgents />}
         ></Route>
         <Route

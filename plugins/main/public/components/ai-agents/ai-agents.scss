@@ -1,0 +1,338 @@
+/* AI Agents. Uses the platform (EUI) colors and sizes so it follows the Wazuh theme. */
+
+.wzAiAgentsPage {
+  padding: $euiSizeM $euiSizeL $euiSizeL;
+}
+
+.wzAiAgentsHeader {
+  margin-bottom: $euiSizeM;
+}
+
+/* ------------------------------- Home cards ------------------------------- */
+
+.wzAiAgentsCards {
+  margin-top: $euiSizeL;
+}
+
+.wzAiAgentsCard {
+  height: 100%;
+
+  .euiCard__top .euiIcon {
+    color: $euiColorPrimary;
+  }
+}
+
+/* ------------------------------ Agents layout ------------------------------ */
+
+.wzAiAgentsLayout {
+  display: grid;
+  grid-template-columns: minmax(220px, 20fr) minmax(0, 52fr) minmax(300px, 28fr);
+  gap: $euiSizeM;
+  height: calc(100vh - 260px);
+  min-height: 520px;
+}
+
+.wzAiAgentsColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: $euiBorderThin;
+  border-radius: $euiBorderRadius;
+  background: $euiColorEmptyShade;
+  overflow: hidden;
+}
+
+.wzAiAgentsColumn__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $euiSizeS;
+  padding: $euiSizeS $euiSizeM;
+  border-bottom: $euiBorderThin;
+  flex-shrink: 0;
+}
+
+.wzAiAgentsColumn__header--tinted {
+  background: tintOrShade($euiColorPrimary, 90%, 70%);
+}
+
+.wzAiAgentsColumn__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: $euiSizeS;
+}
+
+@media (max-width: 1100px) {
+  .wzAiAgentsLayout {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .wzAiAgentsColumn {
+    min-height: 420px;
+  }
+}
+
+/* ----------------------------- Components list ----------------------------- */
+
+.wzAiAgentsGroup {
+  margin-bottom: $euiSizeXS;
+
+  .euiAccordion__button {
+    font-weight: $euiFontWeightBold;
+    padding: $euiSizeS $euiSizeXS;
+  }
+}
+
+.wzAiAgentsItem {
+  display: flex;
+  align-items: center;
+  gap: $euiSizeS;
+  padding: $euiSizeS;
+  margin-bottom: $euiSizeXS;
+  border: $euiBorderThin;
+  border-radius: $euiBorderRadius;
+  background: $euiColorEmptyShade;
+  cursor: grab;
+
+  &:hover {
+    border-color: $euiColorPrimary;
+  }
+
+  &--selected {
+    border-color: $euiColorPrimary;
+    background: tintOrShade($euiColorPrimary, 92%, 80%);
+  }
+
+  &--disabled {
+    opacity: 0.6;
+  }
+}
+
+.wzAiAgentsItem__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wzAiAgentsItem__name {
+  font-weight: $euiFontWeightSemiBold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wzAiAgentsItem__model {
+  display: flex;
+  align-items: center;
+  gap: $euiSizeXS;
+  color: $euiTextSubduedColor;
+  font-size: $euiFontSizeXS;
+}
+
+/* ------------------------------- Flow builder ------------------------------- */
+
+.wzAiFlow {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  background-color: $euiColorEmptyShade;
+  background-image: radial-gradient($euiColorLightShade 1px, transparent 1px);
+  user-select: none;
+  touch-action: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px $euiColorPrimary;
+  }
+
+  &--panning {
+    cursor: grabbing;
+  }
+
+  &--dropping {
+    box-shadow: inset 0 0 0 2px $euiColorPrimary;
+  }
+}
+
+.wzAiFlow__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.wzAiFlow__edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wzAiFlowEdge__path {
+  fill: none;
+  stroke: $euiColorPrimary;
+  stroke-width: 2;
+}
+
+.wzAiFlowEdge__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.wzAiFlowEdge--selected .wzAiFlowEdge__path {
+  stroke-width: 3;
+  stroke: $euiColorDanger;
+}
+
+.wzAiFlowEdge__remove {
+  pointer-events: all;
+  cursor: pointer;
+  fill: $euiColorEmptyShade;
+  stroke: $euiColorDanger;
+}
+
+.wzAiFlowEdge__removeIcon {
+  pointer-events: none;
+  fill: $euiColorDanger;
+  font-size: 14px;
+  font-weight: $euiFontWeightBold;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.wzAiFlowEdge--pending .wzAiFlowEdge__path {
+  stroke-dasharray: 6 4;
+}
+
+.wzAiFlowNode {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: $euiSizeS;
+  padding: $euiSizeS $euiSizeM;
+  border: 2px solid $euiColorPrimary;
+  border-radius: $euiBorderRadius * 2;
+  background: $euiColorEmptyShade;
+  cursor: move;
+
+  &--selected {
+    background: tintOrShade($euiColorPrimary, 90%, 70%);
+    box-shadow: 0 0 0 3px transparentize($euiColorPrimary, 0.75);
+  }
+
+  &--disabled {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+
+  &--connectTarget {
+    box-shadow: 0 0 0 3px transparentize($euiColorSuccess, 0.55);
+  }
+}
+
+.wzAiFlowNode__head {
+  display: flex;
+  align-items: center;
+  gap: $euiSizeS;
+  min-width: 0;
+}
+
+.wzAiFlowNode__title {
+  min-width: 0;
+}
+
+.wzAiFlowNode__name {
+  font-weight: $euiFontWeightBold;
+  font-size: $euiFontSizeM;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wzAiFlowNode__model {
+  display: flex;
+  align-items: center;
+  gap: $euiSizeXS;
+  font-size: $euiFontSizeS;
+}
+
+.wzAiFlowPort {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  box-sizing: border-box;
+  border: 2px solid $euiColorPrimary;
+  border-radius: 50%;
+  background: $euiColorEmptyShade;
+
+  &--in {
+    left: -8px;
+  }
+
+  &--out {
+    right: -8px;
+    cursor: crosshair;
+
+    &:hover {
+      background: $euiColorPrimary;
+    }
+  }
+}
+
+.wzAiFlowNode__remove {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+}
+
+.wzAiFlow__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ---------------------------- Component details ---------------------------- */
+
+.wzAiAgentsMetric {
+  display: grid;
+  grid-template-columns: 24px 90px minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: $euiSizeS;
+  padding: $euiSizeXS 0;
+}
+
+.wzAiAgentsMetric__value {
+  text-align: right;
+  font-weight: $euiFontWeightSemiBold;
+}
+
+.wzAiAgentsDecision {
+  border: $euiBorderThin;
+  border-radius: $euiBorderRadius;
+  padding: $euiSizeS $euiSizeM;
+  margin-bottom: $euiSizeS;
+}
+
+.wzAiAgentsDecision__meta {
+  color: $euiTextSubduedColor;
+  font-size: $euiFontSizeXS;
+}
