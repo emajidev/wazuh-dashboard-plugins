@@ -305,7 +305,11 @@ export const edgePoints = (from: FlowNode, to: FlowNode): Point[] => {
   const enterX = x2 - EDGE_MARGIN;
 
   if (enterX >= exitX) {
-    if (y1 === y2) return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+    if (y1 === y2)
+      return [
+        { x: x1, y: y1 },
+        { x: x2, y: y2 },
+      ];
     const midX = (exitX + enterX) / 2;
     return [
       { x: x1, y: y1 },
