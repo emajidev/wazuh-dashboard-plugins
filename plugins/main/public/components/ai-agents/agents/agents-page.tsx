@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   EuiBreadcrumbs,
   EuiButton,
+  EuiButtonEmpty,
   EuiCallOut,
   EuiConfirmModal,
   EuiFlexGroup,
@@ -26,6 +27,7 @@ import { AddAgentModal } from './add-agent-modal';
 import { ComponentsPanel } from './components-panel';
 import { DetailsPanel, DetailsTab } from './details-panel';
 import { FlowBuilder, Selection } from './flow-builder';
+import { TraceFlyout } from './trace-flyout';
 import {
   createFlowState,
   flowsEqual,
@@ -56,6 +58,7 @@ export const AgentsPage = () => {
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [activity, setActivity] = useState(false);
+  const [trace, setTrace] = useState(false);
   const [deleting, setDeleting] = useState<AgentComponent | null>(null);
 
   useEffect(() => {
@@ -194,13 +197,44 @@ export const AgentsPage = () => {
   return (
     <div className='wzAiAgentsPage'>
       <div className='wzAiAgentsHeader'>
-        <EuiBreadcrumbs
+        <EuiFlexGroup
+          justifyContent='spaceBetween'
+          alignItems='center'
+          gutterSize='s'
           responsive={false}
-          breadcrumbs={[
-            { text: 'AI Agents', onClick: goHome },
-            { text: 'Agents' },
-          ]}
-        />
+        >
+          <EuiFlexItem grow={false}>
+            <EuiBreadcrumbs
+              responsive={false}
+              breadcrumbs={[
+                { text: 'AI Agents', onClick: goHome },
+                { text: 'Agents' },
+              ]}
+            />
+          </EuiFlexItem>
+          <EuiFlexItem grow={false}>
+            <EuiFlexGroup gutterSize='s' responsive={false}>
+              <EuiFlexItem grow={false}>
+                <EuiButtonEmpty
+                  size='s'
+                  iconType='list'
+                  onClick={() => setTrace(true)}
+                >
+                  Execution trace
+                </EuiButtonEmpty>
+              </EuiFlexItem>
+              <EuiFlexItem grow={false}>
+                <EuiButtonEmpty
+                  size='s'
+                  iconType='visBarVertical'
+                  onClick={() => setActivity(true)}
+                >
+                  Report
+                </EuiButtonEmpty>
+              </EuiFlexItem>
+            </EuiFlexGroup>
+          </EuiFlexItem>
+        </EuiFlexGroup>
         <EuiFlexGroup justifyContent='spaceBetween' alignItems='flexEnd'>
           <EuiFlexItem grow={false}>
             <EuiTitle size='l'>
@@ -211,21 +245,9 @@ export const AgentsPage = () => {
             </EuiText>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFlexGroup gutterSize='s' responsive={false}>
-              <EuiFlexItem grow={false}>
-                <EuiButton
-                  iconType='visBarVertical'
-                  onClick={() => setActivity(true)}
-                >
-                  Activity
-                </EuiButton>
-              </EuiFlexItem>
-              <EuiFlexItem grow={false}>
-                <EuiButton fill iconType='plus' onClick={() => setAdding(true)}>
-                  Add agent
-                </EuiButton>
-              </EuiFlexItem>
-            </EuiFlexGroup>
+            <EuiButton fill iconType='plus' onClick={() => setAdding(true)}>
+              Add agent
+            </EuiButton>
           </EuiFlexItem>
         </EuiFlexGroup>
       </div>
@@ -275,6 +297,9 @@ export const AgentsPage = () => {
         />
       </div>
 
+      {trace && (
+        <TraceFlyout components={components} onClose={() => setTrace(false)} />
+      )}
       {activity && (
         <ActivityFlyout
           components={components}

@@ -456,6 +456,54 @@ export function AiAgentsRoutes(router: IRouter) {
     },
   );
 
+  // Decision summaries of every component, newest first, to rebuild each run.
+  router.get(
+    {
+      path: '/ai-agents/trace',
+      validate: {
+        query: schema.object({
+          limit: schema.number({ min: 1, max: 500, defaultValue: 300 }),
+        }),
+      },
+    },
+    async (context, request, response) => {
+      try {
+        const client = context.core.opensearch.client.asCurrentUser;
+        let hits: any[] = [];
+        try {
+          const { body } = await client.search({
+            index: AI_AGENTS_INDEX,
+            body: {
+              size: request.query.limit,
+              sort: [{ timestamp: { order: 'desc', unmapped_type: 'date' } }],
+              query: { term: { 'kind.keyword': 'decision' } },
+            },
+          });
+          hits = body.hits.hits.map(hit => hit._source);
+        } catch (error) {
+          if (error?.meta?.statusCode !== 404) throw error;
+        }
+        return response.ok({
+          body: {
+            items: hits.map(item => ({
+              componentId: item.componentId,
+              timestamp: item.timestamp,
+              runId: item.runId,
+              action: item.action,
+              summary: item.summary,
+              reason: item.reason,
+              status: item.status,
+              latencyMs: item.latencyMs,
+              tools: item.tools || [],
+            })),
+          },
+        });
+      } catch (error) {
+        return errorResponse(response, error, 'Could not read the trace.');
+      }
+    },
+  );
+
   // Per-component execution summary built from what the runtime recorded.
   // A component with no records has never run.
   router.get(

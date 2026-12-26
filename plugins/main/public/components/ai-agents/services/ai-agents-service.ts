@@ -84,6 +84,12 @@ export const aiAgentsService = {
       }`,
     ),
 
+  getTrace: () =>
+    request<{ items: (DecisionRecord & { componentId: string })[] }>(
+      'GET',
+      '/trace',
+    ),
+
   getActivity: (period: string) =>
     request<ActivityResponse>(
       'GET',
