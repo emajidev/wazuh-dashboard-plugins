@@ -456,6 +456,126 @@ export function AiAgentsRoutes(router: IRouter) {
     },
   );
 
+  // Per-component execution summary built from what the runtime recorded.
+  // A component with no records has never run.
+  router.get(
+    {
+      path: '/ai-agents/activity',
+      validate: {
+        query: schema.object({
+          period: schema.string({
+            defaultValue: '24h',
+            validate: value =>
+              USAGE_PERIODS.some(item => item.value === value)
+                ? undefined
+                : 'invalid period',
+          }),
+        }),
+      },
+    },
+    async (context, request, response) => {
+      try {
+        const client = context.core.opensearch.client.asCurrentUser;
+        const period = periodFilter(request.query.period);
+        let buckets: any[] = [];
+        try {
+          const { body } = await client.search({
+            index: AI_AGENTS_INDEX,
+            body: {
+              size: 0,
+              query: {
+                bool: {
+                  filter: [
+                    { terms: { 'kind.keyword': ['decision', 'usage'] } },
+                    ...period,
+                  ],
+                },
+              },
+              aggs: {
+                components: {
+                  terms: { field: 'componentId.keyword', size: MAX_COMPONENTS },
+                  aggs: {
+                    decisions: {
+                      filter: { term: { 'kind.keyword': 'decision' } },
+                      aggs: {
+                        statuses: { terms: { field: 'status.keyword' } },
+                        runs: { cardinality: { field: 'runId.keyword' } },
+                        last: {
+                          top_hits: {
+                            size: 3,
+                            sort: [
+                              {
+                                timestamp: {
+                                  order: 'desc',
+                                  unmapped_type: 'date',
+                                },
+                              },
+                            ],
+                            _source: [
+                              'timestamp',
+                              'runId',
+                              'action',
+                              'summary',
+                              'reason',
+                              'status',
+                              'latencyMs',
+                            ],
+                          },
+                        },
+                      },
+                    },
+                    usage: {
+                      filter: { term: { 'kind.keyword': 'usage' } },
+                      aggs: {
+                        inputTokens: { sum: { field: 'inputTokens' } },
+                        outputTokens: { sum: { field: 'outputTokens' } },
+                        costUsd: { sum: { field: 'costUsd' } },
+                        lastRun: { max: { field: 'timestamp' } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          });
+          buckets = body.aggregations.components.buckets;
+        } catch (error) {
+          if (error?.meta?.statusCode !== 404) throw error;
+        }
+        const items = buckets.map(bucket => {
+          const statuses: Record<string, number> = {};
+          for (const item of bucket.decisions.statuses.buckets) {
+            statuses[item.key] = item.doc_count;
+          }
+          const usage = bucket.usage;
+          return {
+            componentId: bucket.key,
+            decisions: bucket.decisions.doc_count,
+            runs: bucket.decisions.runs.value,
+            statuses,
+            lastActivity:
+              usage.lastRun.value_as_string ||
+              bucket.decisions.last.hits.hits[0]?._source?.timestamp ||
+              null,
+            inputTokens: usage.inputTokens.value,
+            outputTokens: usage.outputTokens.value,
+            costUsd: usage.costUsd.value,
+            recent: bucket.decisions.last.hits.hits.map(hit => hit._source),
+          };
+        });
+        return response.ok({
+          body: {
+            period: request.query.period,
+            generatedAt: new Date().toISOString(),
+            items,
+          },
+        });
+      } catch (error) {
+        return errorResponse(response, error, 'Could not read the activity.');
+      }
+    },
+  );
+
   // Checks that the API key is valid and the model exists. No alert data is sent.
   router.post(
     {

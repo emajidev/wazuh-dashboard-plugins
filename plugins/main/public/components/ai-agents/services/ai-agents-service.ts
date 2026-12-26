@@ -21,6 +21,24 @@ export interface WorkspaceResponse {
   saved: { components: boolean; flow: boolean };
 }
 
+export interface ComponentActivity {
+  componentId: string;
+  decisions: number;
+  runs: number;
+  statuses: Record<string, number>;
+  lastActivity: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  recent: Partial<DecisionRecord>[];
+}
+
+export interface ActivityResponse {
+  period: string;
+  generatedAt: string;
+  items: ComponentActivity[];
+}
+
 export const errorText = (error: any, fallback: string): string =>
   error?.message || error?.data?.message || fallback;
 
@@ -64,6 +82,12 @@ export const aiAgentsService = {
       )}/usage?period=${encodeURIComponent(period)}${
         runId ? `&runId=${encodeURIComponent(runId)}` : ''
       }`,
+    ),
+
+  getActivity: (period: string) =>
+    request<ActivityResponse>(
+      'GET',
+      `/activity?period=${encodeURIComponent(period)}`,
     ),
 
   getDecisions: (componentId: string) =>

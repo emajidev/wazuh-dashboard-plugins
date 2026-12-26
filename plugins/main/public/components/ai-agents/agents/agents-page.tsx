@@ -21,6 +21,7 @@ import {
 import { getToasts } from '../../../kibana-services';
 import NavigationService from '../../../react-services/navigation-service';
 import { aiAgentsService, errorText } from '../services/ai-agents-service';
+import { ActivityFlyout } from './activity-flyout';
 import { AddAgentModal } from './add-agent-modal';
 import { ComponentsPanel } from './components-panel';
 import { DetailsPanel, DetailsTab } from './details-panel';
@@ -54,6 +55,7 @@ export const AgentsPage = () => {
   const [savingFlow, setSavingFlow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [activity, setActivity] = useState(false);
   const [deleting, setDeleting] = useState<AgentComponent | null>(null);
 
   useEffect(() => {
@@ -209,9 +211,21 @@ export const AgentsPage = () => {
             </EuiText>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButton fill iconType='plus' onClick={() => setAdding(true)}>
-              Add agent
-            </EuiButton>
+            <EuiFlexGroup gutterSize='s' responsive={false}>
+              <EuiFlexItem grow={false}>
+                <EuiButton
+                  iconType='visBarVertical'
+                  onClick={() => setActivity(true)}
+                >
+                  Activity
+                </EuiButton>
+              </EuiFlexItem>
+              <EuiFlexItem grow={false}>
+                <EuiButton fill iconType='plus' onClick={() => setAdding(true)}>
+                  Add agent
+                </EuiButton>
+              </EuiFlexItem>
+            </EuiFlexGroup>
           </EuiFlexItem>
         </EuiFlexGroup>
       </div>
@@ -261,6 +275,12 @@ export const AgentsPage = () => {
         />
       </div>
 
+      {activity && (
+        <ActivityFlyout
+          components={components}
+          onClose={() => setActivity(false)}
+        />
+      )}
       {adding && (
         <AddAgentModal
           components={components}
