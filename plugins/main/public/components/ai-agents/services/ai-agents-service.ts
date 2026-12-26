@@ -1,5 +1,6 @@
 import { WzRequest } from '../../../react-services/wz-request';
 import {
+  ActionRecord,
   AgentComponent,
   DecisionRecord,
   Flow,
@@ -82,6 +83,19 @@ export const aiAgentsService = {
       )}/usage?period=${encodeURIComponent(period)}${
         runId ? `&runId=${encodeURIComponent(runId)}` : ''
       }`,
+    ),
+
+  getActions: () =>
+    request<{ items: ActionRecord[]; counts: Record<string, number> }>(
+      'GET',
+      '/actions',
+    ),
+
+  decideAction: (id: string, decision: 'approve' | 'reject', note: string) =>
+    request<{ id: string; status: string }>(
+      'POST',
+      `/actions/${encodeURIComponent(id)}/decision`,
+      { decision, note },
     ),
 
   getTrace: () =>

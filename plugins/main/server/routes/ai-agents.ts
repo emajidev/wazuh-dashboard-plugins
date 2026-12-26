@@ -28,6 +28,7 @@ import {
   UsageSummary,
 } from '../../common/ai-agents';
 
+const ACTION_ID_PATTERN = /^action-[a-f0-9]{40}$/;
 const ANTHROPIC_API = 'https://api.anthropic.com/v1';
 
 const harnessSchema = schema.object({
@@ -452,6 +453,119 @@ export function AiAgentsRoutes(router: IRouter) {
         });
       } catch (error) {
         return errorResponse(response, error, 'Could not read the decisions.');
+      }
+    },
+  );
+
+  // Remediations proposed by the agents. Nothing is executed: a person approves
+  // or rejects each one and the decision is recorded here.
+  router.get(
+    { path: '/ai-agents/actions', validate: false },
+    async (context, request, response) => {
+      try {
+        const client = context.core.opensearch.client.asCurrentUser;
+        let items: any[] = [];
+        let counts: Record<string, number> = {};
+        try {
+          const { body } = await client.search({
+            index: AI_AGENTS_INDEX,
+            body: {
+              size: 200,
+              sort: [{ timestamp: { order: 'desc', unmapped_type: 'date' } }],
+              query: { term: { 'kind.keyword': 'action' } },
+              aggs: { statuses: { terms: { field: 'status.keyword' } } },
+            },
+          });
+          items = body.hits.hits.map(hit => hit._source);
+          for (const bucket of body.aggregations.statuses.buckets) {
+            counts[bucket.key] = bucket.doc_count;
+          }
+        } catch (error) {
+          if (error?.meta?.statusCode !== 404) throw error;
+        }
+        return response.ok({ body: { items, counts } });
+      } catch (error) {
+        return errorResponse(response, error, 'Could not read the actions.');
+      }
+    },
+  );
+
+  router.post(
+    {
+      path: '/ai-agents/actions/{id}/decision',
+      validate: {
+        params: schema.object({
+          id: schema.string({
+            validate: value =>
+              ACTION_ID_PATTERN.test(value) ? undefined : 'invalid action id',
+          }),
+        }),
+        body: schema.object({
+          decision: schema.oneOf([
+            schema.literal('approve'),
+            schema.literal('reject'),
+          ]),
+          note: schema.string({ maxLength: 500, defaultValue: '' }),
+        }),
+      },
+    },
+    async (context, request, response) => {
+      try {
+        const client = context.core.opensearch.client.asCurrentUser;
+        const { id } = request.params;
+        let current;
+        try {
+          current = (await client.get({ index: AI_AGENTS_INDEX, id })).body;
+        } catch (error) {
+          if (error?.meta?.statusCode === 404) {
+            return response.notFound({
+              body: { message: 'The action does not exist.' },
+            });
+          }
+          throw error;
+        }
+        if (current._source.kind !== 'action') {
+          return response.notFound({
+            body: { message: 'The action does not exist.' },
+          });
+        }
+        if (current._source.status !== 'pending') {
+          return response.conflict({
+            body: {
+              message: `The action is already ${current._source.status}.`,
+            },
+          });
+        }
+        const user = await context.wazuh.security
+          .getCurrentUser(request, context)
+          .catch(() => null);
+        const decidedAt = new Date().toISOString();
+        // Optimistic concurrency: two approvers cannot both decide.
+        await client.update({
+          index: AI_AGENTS_INDEX,
+          id,
+          if_seq_no: current._seq_no,
+          if_primary_term: current._primary_term,
+          refresh: 'wait_for',
+          body: {
+            doc: {
+              status:
+                request.body.decision === 'approve' ? 'approved' : 'rejected',
+              decidedAt,
+              decidedBy: user?.username || 'unknown',
+              decisionNote: request.body.note,
+            },
+          },
+        });
+        return response.ok({
+          body: {
+            id,
+            status:
+              request.body.decision === 'approve' ? 'approved' : 'rejected',
+          },
+        });
+      } catch (error) {
+        return errorResponse(response, error, 'Could not record the decision.');
       }
     },
   );

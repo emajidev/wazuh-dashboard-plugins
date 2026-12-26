@@ -300,6 +300,43 @@ export interface DecisionRecord {
   tools: string[];
 }
 
+/** pending is waiting for a person; blocked failed a harness rule. */
+export type ActionStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'blocked'
+  | 'dismissed';
+
+export interface ActionProposal {
+  title: string;
+  description: string;
+  steps: string[];
+  rollback: string;
+  risk: 'low' | 'medium' | 'high';
+  target: string;
+}
+
+/** A remediation proposed by the agents. Approving it does not run it. */
+export interface ActionRecord {
+  actionId: string;
+  status: ActionStatus;
+  agentId: string;
+  agentName: string;
+  os: string;
+  packageName: string;
+  packageVersion: string;
+  severity: string;
+  cves: { id: string; severity: string; score: number | null }[];
+  proposal: ActionProposal | null;
+  reason: string;
+  runId: string;
+  createdAt: string;
+  decidedAt: string | null;
+  decidedBy: string | null;
+  decisionNote: string;
+}
+
 export interface UsageSummary {
   runs: { runId: string; timestamp: string }[];
   records: number;

@@ -10,6 +10,7 @@ import {
   EuiTitle,
 } from '@elastic/eui';
 import NavigationService from '../../react-services/navigation-service';
+import { ActionsPage } from './actions/actions-page';
 import { AgentsPage } from './agents/agents-page';
 import { Configuration } from './configuration';
 import './ai-agents.scss';
@@ -30,6 +31,14 @@ const SECTIONS = [
     description:
       'Create agents, configure components and build execution workflows.',
     link: 'Open agents',
+  },
+  {
+    path: '/ai-agents/actions',
+    icon: 'checkInCircleFilled',
+    title: 'Actions',
+    description:
+      'Review the vulnerability remediations the agents propose and approve or reject each one.',
+    link: 'Open actions',
   },
 ];
 
@@ -75,6 +84,9 @@ export const AiAgents = () => (
   <Switch>
     <Route path='/ai-agents/agents'>
       <AgentsPage />
+    </Route>
+    <Route path='/ai-agents/actions'>
+      <ActionsPage />
     </Route>
     <Route path='/ai-agents/configuration'>
       <Configuration />
